@@ -1,0 +1,11 @@
+pandas
+matplotlib
+codecarbon
+loguru
+structlog
+coloredlogs
+daiquiri
+eliot
+logbook
+python-json-logger
+aiologger

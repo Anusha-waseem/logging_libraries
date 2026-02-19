@@ -1,0 +1,125 @@
+Logging Energy Experiment – Design Notes
+=========================================
+
+1. Goal
+-------
+The goal of this experiment is to measure the energy and runtime impact
+of different Python logging libraries under controlled conditions.
+
+
+
+
+2. Independent Variables (Orthogonal Factors)
+----------------------------------------------
+We vary two independent (orthogonal) factors:
+
+A) Logging Rate (messages per second)
+   [0.01, 0.10, 1.00, 10.00, 100.00, 1000.00]
+
+B) Message Size (bytes)
+   [64, 512, 1024, 1536, 2048, 8192]
+
+These two factors are tested in a full factorial design:
+Every rate is tested with every size.
+
+
+3. Why We Use a Gap (Interval)
+-------------------------------
+The paper defines logging rate in messages per second (msg/sec).
+
+To enforce a specific rate (e.g., 10 msg/sec),
+we must space log messages evenly over time.
+
+Interval = 1 / rate
+
+Example:
+- 10 msg/sec → interval = 0.1 seconds between logs
+- 100 msg/sec → interval = 0.01 seconds
+- 0.01 msg/sec → interval = 100 seconds
+
+Without spacing, logs would be written as fast as possible,
+which would violate the experimental design.
+
+
+4. Fixed Duration (120 seconds)
+--------------------------------
+Each configuration runs for 120 seconds.
+
+Reason:
+- The paper runs each experiment for 120 seconds.
+- The first ~60 seconds allow CPU frequency stabilization.
+- Fixed duration ensures fair comparison across rates.
+
+Number of logs per run is therefore:
+
+logs ≈ rate × duration
+
+Example for 120 seconds:
+- 0.01 → ~1 log
+- 1 → ~120 logs
+- 10 → ~1200 logs
+- 100 → ~12,000 logs
+- 1000 → ~120,000 logs
+
+
+5. CPU Cool-Down Before Each Run
+---------------------------------
+Before each measured run, the CPU sleeps for 60 seconds.
+
+Reason:
+- Prevent CPU turbo boost carryover
+- Stabilize temperature and frequency
+- Ensure fair comparison across repetitions
+
+
+6. Repetitions
+--------------
+Each configuration is repeated multiple times (REPS).
+
+Reason:
+- Reduce measurement noise
+- Allow statistical averaging
+- Follow paper methodology (they used 40 repetitions)
+
+
+7. Measurement
+--------------
+For each run we measure:
+- Runtime (seconds)
+- Energy (kgCO2e) using CodeCarbon
+- Number of messages emitted
+
+Raw measurements are stored per run.
+No averaging is done during collection.
+
+
+8. Data Storage
+---------------
+Each library has its own CSV file:
+
+phase1_<library>.csv
+
+Each row represents one experimental run:
+(library, rate, size, repetition, runtime, emissions, etc.)
+
+A combined CSV is also generated for plotting convenience.
+
+
+9. Why Not Continuous Logging?
+------------------------------
+Continuous logging would produce logs as fast as the CPU allows.
+
+That would measure:
+- Maximum throughput
+
+NOT:
+- Controlled rate (msg/sec)
+
+The experiment studies the effect of logging rate,
+therefore timing control is required.
+
+
+10. Future Phase (Baseline Subtraction)
+----------------------------------------
+Later, idle baseline runs (0 msg/sec) will be measured
+and subtracted from workload runs to isolate pure logging energy.
